@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds out/non-steam-clip-fix.zip for Decky's "Install Plugin from ZIP".
+# Builds out/non-steam-clip-fix.zip for Decky's "Install Plugin from ZIP or URL".
 set -e
 cd "$(dirname "$0")"
 pnpm install --frozen-lockfile

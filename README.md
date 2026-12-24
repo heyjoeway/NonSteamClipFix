@@ -22,9 +22,18 @@ SteamOS, but that hasn't been tested yet.
 
 ## Installation
 
-1. Download `non-steam-clip-fix.zip` from the Releases page.
-2. In Decky's settings, turn on Developer Mode under General.
-3. Under Developer, choose Install Plugin from ZIP File and pick the download.
+1. In Decky's settings, turn on Developer Mode under General.
+2. Under Developer, enter this address in Install Plugin from URL and select Install:
+
+   ```
+   https://github.com/heyjoeway/NonSteamClipFix/releases/latest/download/non-steam-clip-fix.zip
+   ```
+
+To update, install from the same address again. It always points to the newest release.
+
+You can also download the ZIP from the
+[Releases page](https://github.com/heyjoeway/NonSteamClipFix/releases) and use Install Plugin
+from ZIP File.
 
 ## Usage
 
@@ -43,3 +52,8 @@ Steam's recording panel uses. These are Steam internals, so a Steam update could
 ## Building
 
 Needs Node.js, pnpm and zip. Run `./build-zip.sh`, which creates `out/non-steam-clip-fix.zip`.
+
+## Releasing
+
+Update `version` in `package.json`, push, then run the Release workflow from the Actions tab.
+It builds the ZIP and publishes it as `v<version>`.

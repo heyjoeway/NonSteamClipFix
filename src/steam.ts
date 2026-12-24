@@ -15,9 +15,6 @@ interface RecordingStore {
   SaveClip(gameID: string, sourceClip: string | undefined, name: string, start: Position, end: Position,
     temporary: boolean, forceThumbnail: boolean): Promise<{ result: number; clipSummary?: { clip_id: string; duration_ms: string } }>;
 }
-declare global {
-  interface Window { g_GRS?: RecordingStore }
-}
 
 const RESULT_OK = 1;
 // Steam writes recordings in 3 second pieces and refuses a clip that ends in an unfinished one.
@@ -56,7 +53,7 @@ function runningTimelines(store: RecordingStore) {
 
 /** Saves the last `seconds` of the running recording, up to the moment this is called. */
 export async function saveClip(seconds: number, truncated: number | undefined, log: (message: string) => void) {
-  const store = window.g_GRS;
+  const store = (window as any).g_GRS as RecordingStore | undefined;
   if (!store?.m_mapActiveTimelines) throw new Error("Steam's recorder wasn't found. A Steam update may have moved it.");
 
   const recorded = runningTimelines(store).filter((t) => t.recording);
