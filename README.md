@@ -55,5 +55,6 @@ Needs Node.js, pnpm and zip. Run `./build-zip.sh`, which creates `out/non-steam-
 
 ## Releasing
 
-Update `version` in `package.json`, push, then run the Release workflow from the Actions tab.
-It builds the ZIP and publishes it as `v<version>`.
+Every push to `main` that changes the plugin publishes a release with the next patch version
+(1.0.0, 1.0.1, and so on). For a bigger jump, set `version` in `package.json` to the version
+you want. Changes to only the docs or workflow don't publish anything.

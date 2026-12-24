@@ -1,14 +1,22 @@
 name: Release
 
 on:
+  push:
+    branches: [main]
+    # Changes that don't affect the plugin don't need a release.
+    paths-ignore: ["**.md", ".github/**", ".gitignore"]
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency: release
+
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -16,11 +24,13 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+      - name: Pick version
+        run: |
+          latest="$(gh release view --json tagName --jq .tagName || true)"
+          node .github/next-version.cjs "$latest"
       - run: ./build-zip.sh
       - run: pnpm exec tsc --noEmit
       - name: Publish release
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           version="v$(node -p "require('./package.json').version")"
           gh release create "$version" out/non-steam-clip-fix.zip \
