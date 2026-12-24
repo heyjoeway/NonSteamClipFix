@@ -1,0 +1,11 @@
+{
+  "name": "Non-Steam Clip Fix",
+  "author": "joeatethebeans",
+  "flags": [],
+  "api_version": 1,
+  "publish": {
+    "tags": ["recording", "clips", "utility"],
+    "description": "Makes Steam's save clip shortcut work in non-Steam games.",
+    "image": ""
+  }
+}
