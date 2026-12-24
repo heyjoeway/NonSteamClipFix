@@ -1,23 +1,15 @@
 import { addEventListener, callable, definePlugin, removeEventListener, toaster } from "@decky/api";
-import { ButtonItem, DropdownItem, PanelSection, PanelSectionRow, ToggleField, staticClasses } from "@decky/ui";
+import { ButtonItem, Field, PanelSection, PanelSectionRow, ToggleField, staticClasses } from "@decky/ui";
 import { useEffect, useState } from "react";
 import { FaVideo } from "react-icons/fa";
-import { saveClip } from "./steam";
+import { DEFAULT_SECONDS, saveClip, steamClipSeconds } from "./steam";
 
-interface Settings { enabled: boolean; seconds: number }
+interface Settings { enabled: boolean }
 
 const getSettings = callable<[], Settings>("get_settings");
 const setSettings = callable<[settings: Settings], Settings>("set_settings");
 const backendLog = callable<[message: string], void>("log");
 const log = (message: string) => { backendLog(message).catch(() => {}); };
-
-const LENGTHS = [
-  { data: 15, label: "15 seconds" },
-  { data: 30, label: "30 seconds" },
-  { data: 60, label: "1 minute" },
-  { data: 120, label: "2 minutes" },
-  { data: 300, label: "5 minutes" },
-];
 
 let busy = false;
 
@@ -26,8 +18,7 @@ async function saveAndNotify(truncated?: number) {
   if (busy) return;
   busy = true;
   try {
-    const { seconds } = await getSettings();
-    const clip = await saveClip(seconds, truncated, log);
+    const clip = await saveClip(truncated, log);
     toaster.toast({ title: "Clip saved", body: `${clip.title}: last ${clip.seconds} seconds` });
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
@@ -43,6 +34,7 @@ function Content() {
   const [saving, setSaving] = useState(false);
   useEffect(() => { getSettings().then(update); }, []);
   if (!settings) return null;
+  const seconds = steamClipSeconds();
 
   const change = async (patch: Partial<Settings>) => update(await setSettings({ ...settings, ...patch }));
   const save = async () => {
@@ -58,8 +50,9 @@ function Content() {
           checked={settings.enabled} onChange={(enabled) => change({ enabled })} />
       </PanelSectionRow>
       <PanelSectionRow>
-        <DropdownItem label="Clip length" rgOptions={LENGTHS} selectedOption={settings.seconds}
-          onChange={(option) => change({ seconds: option.data })} />
+        <Field label="Clip length" description={seconds ? "Set in Steam's Game Recording settings" : "Couldn't read Steam's setting"}>
+          {seconds ?? DEFAULT_SECONDS} seconds
+        </Field>
       </PanelSectionRow>
       <PanelSectionRow>
         <ButtonItem layout="below" disabled={saving} onClick={save}>{saving ? "Saving…" : "Save clip now"}</ButtonItem>

@@ -38,8 +38,9 @@ from ZIP File.
 ## Usage
 
 Press your save clip shortcut in a non-Steam game. A message confirms the clip after a few
-seconds, because Steam has to finish writing the newest footage first. You can change the clip
-length, or save a clip without the shortcut, from the plugin's panel.
+seconds, because Steam has to finish writing the newest footage first. The clip length
+comes from Steam's own Game Recording settings. You can also save a clip without the shortcut
+from the plugin's panel.
 
 Steam records one game at a time. With several open, only the one being recorded can be clipped.
 

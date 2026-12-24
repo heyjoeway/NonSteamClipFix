@@ -17,6 +17,7 @@ interface RecordingStore {
 }
 
 const RESULT_OK = 1;
+export const DEFAULT_SECONDS = 30;
 // Steam writes recordings in 3 second pieces and refuses a clip that ends in an unfinished one.
 const RETRY_MS = 1000;
 const WAIT_ATTEMPTS = 6;
@@ -51,10 +52,22 @@ function runningTimelines(store: RecordingStore) {
   }).sort((a, b) => Number(b.live) - Number(a.live) || b.started - a.started);
 }
 
-/** Saves the last `seconds` of the running recording, up to the moment this is called. */
-export async function saveClip(seconds: number, truncated: number | undefined, log: (message: string) => void) {
+/** The clip length from Steam's own Game Recording settings, or undefined if it can't be read. */
+export function steamClipSeconds(): number | undefined {
+  const settings = (window as any).settingsStore?.m_ClientSettings;
+  const setting = settings?.gamerecording_ic_seconds;
+  const seconds = Number(typeof setting === "function" ? setting.call(settings) : setting);
+  return seconds > 0 ? seconds : undefined;
+}
+
+/** Saves the end of the running recording, up to the moment this is called. */
+export async function saveClip(truncated: number | undefined, log: (message: string) => void) {
   const store = (window as any).g_GRS as RecordingStore | undefined;
   if (!store?.m_mapActiveTimelines) throw new Error("Steam's recorder wasn't found. A Steam update may have moved it.");
+
+  const setting = steamClipSeconds();
+  if (!setting) log(`Couldn't read Steam's clip length, using ${DEFAULT_SECONDS} seconds`);
+  const seconds = setting ?? DEFAULT_SECONDS;
 
   const recorded = runningTimelines(store).filter((t) => t.recording);
   const target = recorded.find((t) => truncated === undefined || matchesTruncated(t.gameID, truncated));

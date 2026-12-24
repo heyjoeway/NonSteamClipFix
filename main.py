@@ -9,7 +9,7 @@ import decky
 
 LOG_FILE = os.path.join(decky.DECKY_USER_HOME, ".local/share/Steam/logs/streaming_log.txt")
 SETTINGS_FILE = os.path.join(decky.DECKY_PLUGIN_SETTINGS_DIR, "settings.json")
-DEFAULTS = {"enabled": True, "seconds": 30}
+DEFAULTS = {"enabled": True}
 POLL_SECONDS = 0.25
 
 REQUESTED = re.compile(rb"Instant clip requested for game (\d+)\s*$")

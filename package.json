@@ -1,6 +1,6 @@
 {
   "name": "non-steam-clip-fix",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Makes Steam's save clip shortcut work in non-Steam games.",
   "type": "module",
   "packageManager": "pnpm@10.28.0",
@@ -9,6 +9,7 @@
     "watch": "rollup -c -w"
   },
   "author": "heyjoeway",
+  "contributors": ["Claude"],
   "license": "BSD-3-Clause",
   "devDependencies": {
     "@decky/rollup": "^1.0.2",
