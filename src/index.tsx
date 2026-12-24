@@ -3,6 +3,7 @@ import { ButtonItem, Field, PanelSection, PanelSectionRow, ToggleField, staticCl
 import { useEffect, useState } from "react";
 import { FaVideo } from "react-icons/fa";
 import { DEFAULT_SECONDS, saveClip, steamClipSeconds } from "./steam";
+import { Update, findUpdate, installUpdate } from "./update";
 
 interface Settings { enabled: boolean }
 
@@ -10,6 +11,7 @@ const getSettings = callable<[], Settings>("get_settings");
 const setSettings = callable<[settings: Settings], Settings>("set_settings");
 const backendLog = callable<[message: string], void>("log");
 const log = (message: string) => { backendLog(message).catch(() => {}); };
+const messageOf = (e: unknown) => e instanceof Error ? e.message : String(e);
 
 let busy = false;
 
@@ -21,7 +23,7 @@ async function saveAndNotify(truncated?: number) {
     const clip = await saveClip(truncated, log);
     toaster.toast({ title: "Clip saved", body: `${clip.title}: last ${clip.seconds} seconds` });
   } catch (e) {
-    const message = e instanceof Error ? e.message : String(e);
+    const message = messageOf(e);
     log(`Failed: ${message}`);
     toaster.toast({ title: "Clip not saved", body: message });
   } finally {
@@ -32,7 +34,11 @@ async function saveAndNotify(truncated?: number) {
 function Content() {
   const [settings, update] = useState<Settings | null>(null);
   const [saving, setSaving] = useState(false);
-  useEffect(() => { getSettings().then(update); }, []);
+  const [newVersion, setNewVersion] = useState<Update>();
+  useEffect(() => {
+    getSettings().then(update);
+    findUpdate().then(setNewVersion).catch((e) => log(`Update check failed: ${messageOf(e)}`));
+  }, []);
   if (!settings) return null;
   const seconds = steamClipSeconds();
 
@@ -42,6 +48,10 @@ function Content() {
     await saveAndNotify();
     setSaving(false);
   };
+  const install = () => installUpdate(newVersion!).catch((e) => {
+    log(`Update failed: ${messageOf(e)}`);
+    toaster.toast({ title: "Couldn't update", body: messageOf(e) });
+  });
 
   return (
     <PanelSection>
@@ -57,6 +67,11 @@ function Content() {
       <PanelSectionRow>
         <ButtonItem layout="below" disabled={saving} onClick={save}>{saving ? "Saving…" : "Save clip now"}</ButtonItem>
       </PanelSectionRow>
+      {newVersion && (
+        <PanelSectionRow>
+          <ButtonItem layout="below" onClick={install}>Update to {newVersion.version}</ButtonItem>
+        </PanelSectionRow>
+      )}
     </PanelSection>
   );
 }

@@ -29,7 +29,9 @@ SteamOS, but that hasn't been tested yet.
    https://github.com/heyjoeway/NonSteamClipFix/releases/latest/download/non-steam-clip-fix.zip
    ```
 
-To update, install from the same address again. It always points to the newest release.
+When there's a new version, an update button appears in the plugin's panel. Decky's own update
+check and Reinstall button only cover plugins from its store. Installing from the same address
+again also gets the newest release.
 
 You can also download the ZIP from the
 [Releases page](https://github.com/heyjoeway/NonSteamClipFix/releases) and use Install Plugin
